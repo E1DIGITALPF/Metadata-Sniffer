@@ -1,0 +1,15 @@
+.git
+.github
+.venv
+venv
+__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+output
+credentials.json
+token.json
+.env
+docs/screenshots
+tests
+*.pyc
