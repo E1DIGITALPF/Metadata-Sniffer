@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ catalog.app_name }} · {{ catalog.tagline }}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">{{ catalog.skip }}</a>
+  {% if demo %}
+  <div class="demo-banner" role="status" data-i18n="demo_banner">{{ catalog.demo_banner }}</div>
+  {% endif %}
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">MS</span>
+      <div>
+        <h1 data-i18n="app_name">{{ catalog.app_name }}</h1>
+        <p data-i18n="tagline">{{ catalog.tagline }}</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <label class="lang">
+        <span data-i18n="lang_label">{{ catalog.lang_label }}</span>
+        <select id="lang-select" aria-label="{{ catalog.lang_label }}">
+          <option value="en" {% if lang == "en" %}selected{% endif %}>English</option>
+          <option value="es" {% if lang == "es" %}selected{% endif %}>Español</option>
+          <option value="pt-BR" {% if lang == "pt-BR" %}selected{% endif %}>Português (BR)</option>
+        </select>
+      </label>
+      <span class="version">v{{ version }}</span>
+    </div>
+  </header>
+
+  <main id="main" class="layout">
+    <section class="panel" aria-labelledby="auth-title">
+      <h2 id="auth-title" data-i18n="auth_title">{{ catalog.auth_title }}</h2>
+      <p id="auth-status" class="status" role="status">…</p>
+      <form id="cred-form" class="upload" {% if demo %}hidden{% endif %}>
+        <label>
+          <span data-i18n="auth_upload">{{ catalog.auth_upload }}</span>
+          <input id="cred-file" type="file" accept="application/json,.json">
+        </label>
+        <button type="submit" class="btn ghost" data-i18n="auth_upload_btn">{{ catalog.auth_upload_btn }}</button>
+      </form>
+      <p class="hint" data-i18n="auth_hint">{{ catalog.auth_hint }}</p>
+    </section>
+
+    <section class="panel" aria-labelledby="extract-title">
+      <h2 id="extract-title" data-i18n="extract_title">{{ catalog.extract_title }}</h2>
+      <form id="extract-form">
+        <label>
+          <span data-i18n="target_label">{{ catalog.target_label }}</span>
+          <input id="target" name="target" type="text" autocomplete="off"
+                 placeholder="{{ catalog.target_placeholder }}"
+                 data-i18n-placeholder="target_placeholder">
+        </label>
+        <p class="hint" data-i18n="target_hint">{{ catalog.target_hint }}</p>
+        <label>
+          <span data-i18n="output_label">{{ catalog.output_label }}</span>
+          <input id="output-name" name="output_name" type="text" value="forensic_metadata" required>
+        </label>
+        <div class="checks">
+          <label class="check"><input id="include-trashed" type="checkbox"> <span data-i18n="include_trashed">{{ catalog.include_trashed }}</span></label>
+          <label class="check"><input id="include-revisions" type="checkbox" checked> <span data-i18n="include_revisions">{{ catalog.include_revisions }}</span></label>
+        </div>
+        <div class="actions">
+          <button id="start-btn" type="submit" class="btn primary" data-i18n="start">{{ catalog.start }}</button>
+        </div>
+      </form>
+      <div id="progress-box" class="progress" hidden>
+        <div class="progress-meta">
+          <strong data-i18n="progress_title">{{ catalog.progress_title }}</strong>
+          <span id="progress-label">0%</span>
+        </div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <span id="progress-fill"></span>
+        </div>
+        <p id="progress-message" aria-live="polite" data-i18n="idle">{{ catalog.idle }}</p>
+      </div>
+      <div id="error-box" class="error" hidden role="alert">
+        <strong data-i18n="error_title">{{ catalog.error_title }}</strong>
+        <p id="error-text"></p>
+      </div>
+    </section>
+
+    <section class="panel results" aria-labelledby="results-title">
+      <div class="results-head">
+        <h2 id="results-title" data-i18n="results_title">{{ catalog.results_title }}</h2>
+        <div class="exports" id="export-bar" hidden>
+          <a class="btn ghost" href="/api/export/json" data-i18n="export_json">{{ catalog.export_json }}</a>
+          <a class="btn ghost" href="/api/export/csv" data-i18n="export_csv">{{ catalog.export_csv }}</a>
+          <a class="btn ghost" href="/api/export/html" target="_blank" rel="noopener" data-i18n="export_html">{{ catalog.export_html }}</a>
+          <a class="btn ghost" href="/api/export/pdf" data-i18n="export_pdf">{{ catalog.export_pdf }}</a>
+        </div>
+      </div>
+      <div id="empty-results" class="empty" data-i18n="empty_results">{{ catalog.empty_results }}</div>
+      <div id="results-body" hidden>
+        <div class="stats" id="stats"></div>
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="inventory" data-i18n="tab_inventory">{{ catalog.tab_inventory }}</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="timeline" data-i18n="tab_timeline">{{ catalog.tab_timeline }}</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="custody" data-i18n="tab_custody">{{ catalog.tab_custody }}</button>
+        </div>
+        <div id="tab-inventory" class="tab-panel">
+          <div class="filters">
+            <input id="search" type="search" data-i18n-placeholder="search_placeholder" placeholder="{{ catalog.search_placeholder }}">
+            <label>
+              <span data-i18n="filter_type">{{ catalog.filter_type }}</span>
+              <select id="filter-type"><option value="" data-i18n="filter_all">{{ catalog.filter_all }}</option></select>
+            </label>
+            <label>
+              <span data-i18n="filter_owner">{{ catalog.filter_owner }}</span>
+              <select id="filter-owner"><option value="" data-i18n="filter_all">{{ catalog.filter_all }}</option></select>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="col_name">{{ catalog.col_name }}</th>
+                  <th data-i18n="col_type">{{ catalog.col_type }}</th>
+                  <th data-i18n="col_created">{{ catalog.col_created }}</th>
+                  <th data-i18n="col_modified">{{ catalog.col_modified }}</th>
+                  <th data-i18n="col_owner">{{ catalog.col_owner }}</th>
+                  <th data-i18n="col_path">{{ catalog.col_path }}</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="tab-timeline" class="tab-panel" hidden>
+          <ol id="timeline" class="timeline"></ol>
+        </div>
+        <div id="tab-custody" class="tab-panel" hidden>
+          <dl id="custody" class="custody"></dl>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="detail" class="drawer" hidden aria-labelledby="detail-title">
+    <div class="drawer-head">
+      <h2 id="detail-title" data-i18n="detail_title">{{ catalog.detail_title }}</h2>
+      <button type="button" class="btn ghost" id="detail-close" data-i18n="detail_close">{{ catalog.detail_close }}</button>
+    </div>
+    <div id="detail-body"></div>
+  </aside>
+  <div id="drawer-backdrop" class="backdrop" hidden></div>
+
+  <footer class="foot"><span data-i18n="footer">{{ catalog.footer }}</span> · v{{ version }}</footer>
+  <script id="catalog" type="application/json">{{ catalog_json | safe }}</script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

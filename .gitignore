@@ -4,48 +4,50 @@ __pycache__/
 *$py.class
 *.so
 .Python
-env/
-venv/
-ENV/
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
+.eggs/
 .installed.cfg
 *.egg
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
 
-# Google API cre dentials
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets and local OAuth material — never commit
+.env
+.env.*
+!.env.example
 credentials.json
+client_secret*.json
+client_secrets.json
 token.json
-*.json
-!package.json
-!package-lock.json
+token.json.*
+service-account*.json
+*-credentials.json
 
-# IDE
+# Extraction output (may contain privileged case data)
+output/*
+!output/.gitkeep
+
+# IDE / OS
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# OS
 .DS_Store
 Thumbs.db
 
 # Logs
 *.log
-.venv
-src/__pycache__
-
-# Output files
-output/
-!output/.gitkeep

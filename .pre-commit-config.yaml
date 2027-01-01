@@ -1,0 +1,23 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check src tests scripts
+        language: system
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --check src tests scripts
+        language: system
+        pass_filenames: false
+      - id: mypy
+        name: mypy
+        entry: mypy src/metadata_sniffer
+        language: system
+        pass_filenames: false
+      - id: conventional-commit
+        name: conventional commit
+        entry: python scripts/check_conventional_commits.py --message-file
+        language: system
+        stages: [commit-msg]

@@ -1,0 +1,105 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "metadata-sniffer"
+version = "2.0.0"
+description = "Read-only forensic metadata extractor for Google Drive, with chain-of-custody exports."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Eliécer Hernández" }]
+keywords = ["forensics", "google-drive", "metadata", "chain-of-custody"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Web Environment",
+  "Intended Audience :: Legal Industry",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Typing :: Typed",
+]
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.32.0",
+  "jinja2>=3.1.4",
+  "python-multipart>=0.0.12",
+  "google-api-python-client>=2.150.0",
+  "google-auth-httplib2>=0.2.0",
+  "google-auth-oauthlib>=1.2.1",
+  "reportlab>=4.2.5",
+  "pypdf>=5.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-cov>=6.0.0",
+  "httpx>=0.27.0",
+  "ruff>=0.8.0",
+  "mypy>=1.13.0",
+  "types-reportlab>=4.2.0",
+  "pre-commit>=4.0.0",
+]
+
+[project.scripts]
+metadata-sniffer = "metadata_sniffer.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/E1DIGITALPF/Metadata-Sniffer"
+Repository = "https://github.com/E1DIGITALPF/Metadata-Sniffer"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+metadata_sniffer = ["web/templates/*", "web/static/*", "locales/*", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["metadata_sniffer"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["metadata_sniffer"]
+mypy_path = "src"
+warn_unused_ignores = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = [
+  "googleapiclient.*",
+  "google.auth.*",
+  "google.oauth2.*",
+  "google_auth_oauthlib.*",
+  "reportlab.*",
+  "pypdf.*",
+]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["metadata_sniffer"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = false
