@@ -42,7 +42,10 @@ def main() -> int:
             text=True,
         )
         for subject in log.splitlines():
-            if subject and not check(subject):
+            # GitHub checks out a synthetic merge commit for pull requests.
+            if not subject or subject.startswith("Merge "):
+                continue
+            if not check(subject):
                 failures.append(f"Commit is not a Conventional Commit: {subject}")
 
     if failures:

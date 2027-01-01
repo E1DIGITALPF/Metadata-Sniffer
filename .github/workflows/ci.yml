@@ -24,7 +24,10 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: python scripts/check_conventional_commits.py --title "$PR_TITLE"
       - name: Check commit messages
-        run: python scripts/check_conventional_commits.py --range "origin/${{ github.base_ref || 'main' }}..HEAD"
+        env:
+          BASE_REF: ${{ github.base_ref || 'main' }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python scripts/check_conventional_commits.py --range "origin/${BASE_REF}..${HEAD_SHA}"
 
   quality:
     runs-on: ubuntu-latest
