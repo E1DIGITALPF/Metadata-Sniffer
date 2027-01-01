@@ -179,7 +179,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         info = artifacts.get(fmt)
         if not info:
             raise HTTPException(status_code=404, detail="Export is not available.")
-        path = Path(str(info["path"]))
+        path = Path(str(info["path"])).resolve()
+        output_root = state.settings.output_dir.resolve()
+        if output_root not in path.parents and path != output_root:
+            raise HTTPException(status_code=404, detail="Export file is missing.")
         if not path.is_file():
             raise HTTPException(status_code=404, detail="Export file is missing.")
         media = {
